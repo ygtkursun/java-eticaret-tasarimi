@@ -1,0 +1,130 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="E_Ticaret_Siparis_Olusturma"/>
+        <attribute name="authors" value="Gemini"/>
+        <attribute name="about" value="E-ticaret sistemi siparis olusturma akis diyagrami"/>
+        <attribute name="saved" value="2026-12-13 11:37:49 &#214;S"/>
+        <attribute name="created" value="eWd0a3U7WUnEnklUS1VSxZ5VTjsyMDI2LTEyLTEzOzExOjM3OjE4IMOWUzszMzQ2"/>
+        <attribute name="edited" value="eWd0a3U7WUnEnklUS1VSxZ5VTjsyMDI2LTEyLTEzOzExOjM3OjQ5IMOWUzsxOzM0NTg="/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="kullaniciAdi, sifre, kayitliKullanici, kayitliSifre" type="String" array="False" size=""/>
+            <declare name="secilenUrun, siparisNo, siparisTarihi, odemeDurumu, siparisDurumu" type="String" array="False" size=""/>
+            <declare name="devamMi, tekrarOdemeMi" type="String" array="False" size=""/>
+            <declare name="miktar, stokAdedi, sepetUrunSayisi, kartOnay" type="Integer" array="False" size=""/>
+            <declare name="birimFiyat, sepetTutari, siparisToplami" type="Real" array="False" size=""/>
+            <declare name="girisDogruMu, yeterliStokMu, odemeBasariliMi" type="Boolean" array="False" size=""/>
+            <assign variable="kayitliKullanici" expression="&quot;musteri1&quot;"/>
+            <assign variable="kayitliSifre" expression="&quot;1234&quot;"/>
+            <assign variable="girisDogruMu" expression="False"/>
+            <assign variable="sepetUrunSayisi" expression="0"/>
+            <assign variable="sepetTutari" expression="0"/>
+            <assign variable="stokAdedi" expression="10"/>
+            <assign variable="birimFiyat" expression="250.0"/>
+            <assign variable="siparisDurumu" expression="&quot;Hazirlaniyor&quot;"/>
+            <assign variable="odemeDurumu" expression="&quot;Bekliyor&quot;"/>
+            <while expression="girisDogruMu == False">
+                <output expression="&quot;Kullanici adinizi giriniz:&quot;" newline="True"/>
+                <input variable="kullaniciAdi"/>
+                <output expression="&quot;Sifrenizi giriniz:&quot;" newline="True"/>
+                <input variable="sifre"/>
+                <if expression="kullaniciAdi == kayitliKullanici &amp;&amp; sifre == kayitliSifre">
+                    <then>
+                        <assign variable="girisDogruMu" expression="True"/>
+                        <output expression="&quot;Giris basarili! Urun listeleme ekranina geciliyor...&quot;" newline="True"/>
+                    </then>
+                    <else>
+                        <output expression="&quot;Hatali giris! Kullanici adi veya sifre yanlis. Lutfen tekrar deneyin.&quot;" newline="True"/>
+                    </else>
+                </if>
+            </while>
+            <do expression="sepetUrunSayisi == 0 || devamMi == &quot;E&quot; || devamMi == &quot;e&quot;">
+                <output expression="&quot;--- SISTEMDEKI URUNLER --- 1) Akilli Saat - 250 TL (Stok: &quot; &amp; stokAdedi &amp; &quot;)&quot;" newline="True"/>
+                <output expression="&quot;Satin almak istediginiz urunun adini giriniz:&quot;" newline="True"/>
+                <input variable="secilenUrun"/>
+                <output expression="&quot;Secilen Urun: &quot; &amp; secilenUrun &amp; &quot; | Birim Fiyat: &quot; &amp; birimFiyat &amp; &quot; TL | Mevcut Stok: &quot; &amp; stokAdedi" newline="True"/>
+                <output expression="&quot;Urun miktarini belirleyiniz:&quot;" newline="True"/>
+                <input variable="miktar"/>
+                <if expression="miktar &gt; 0">
+                    <then>
+                        <assign variable="sepetUrunSayisi" expression="sepetUrunSayisi + miktar"/>
+                        <assign variable="sepetTutari" expression="sepetTutari + (birimFiyat * miktar)"/>
+                        <output expression="&quot;Urun sepete eklendi. Guncel Sepet Toplam Tutari: &quot; &amp; sepetTutari &amp; &quot; TL&quot;" newline="True"/>
+                    </then>
+                    <else>
+                        <output expression="&quot;Gecersiz miktar girdiniz.&quot;" newline="True"/>
+                    </else>
+                </if>
+                <output expression="&quot;Alisverise devam etmek istiyor musunuz? (Evet icin E, Hayir icin H giriniz):&quot;" newline="True"/>
+                <input variable="devamMi"/>
+                <if expression="devamMi == &quot;H&quot; || devamMi == &quot;h&quot;">
+                    <then>
+                        <if expression="sepetUrunSayisi &gt; 0">
+                            <then>
+                                <output expression="&quot;Sepette urun mevcut. Stok kontrolune geciliyor...&quot;" newline="True"/>
+                            </then>
+                            <else>
+                                <output expression="&quot;Sepetinizde urun bulunmuyor! Urun listeleme adimina geri donuluyor...&quot;" newline="True"/>
+                            </else>
+                        </if>
+                    </then>
+                    <else/>
+                </if>
+            </do>
+            <assign variable="yeterliStokMu" expression="False"/>
+            <while expression="yeterliStokMu == False">
+                <if expression="sepetUrunSayisi &lt;= stokAdedi">
+                    <then>
+                        <assign variable="yeterliStokMu" expression="True"/>
+                        <output expression="&quot;Stok yeterli. Siparis toplami hesaplaniyor...&quot;" newline="True"/>
+                    </then>
+                    <else>
+                        <output expression="&quot;Stok yetersiz! Mevcut stok: &quot; &amp; stokAdedi &amp; &quot;. Lutfen sepet miktarini duzenleyiniz:&quot;" newline="True"/>
+                        <input variable="sepetUrunSayisi"/>
+                        <assign variable="sepetTutari" expression="sepetUrunSayisi * birimFiyat"/>
+                    </else>
+                </if>
+            </while>
+            <comment text="15. Siparis Bilgilerini Olustur"/>
+            <assign variable="siparisToplami" expression="sepetTutari"/>
+            <assign variable="siparisNo" expression="&quot;SIP-2026-001&quot;"/>
+            <assign variable="siparisTarihi" expression="&quot;13.12.2026&quot;"/>
+            <assign variable="siparisDurumu" expression="&quot;Odeme Bekleniyor&quot;"/>
+            <output expression="&quot;Siparis Olusturuldu -&gt; No: &quot; &amp; siparisNo &amp; &quot; | Kullanici: &quot; &amp; kullaniciAdi &amp; &quot; | Urun: &quot; &amp; secilenUrun &amp; &quot; | Miktar: &quot; &amp; sepetUrunSayisi &amp; &quot; | Birim Fiyat: &quot; &amp; birimFiyat &amp; &quot; | Tarih: &quot; &amp; siparisTarihi &amp; &quot; | Toplam: &quot; &amp; siparisToplami &amp; &quot; TL&quot;" newline="True"/>
+            <assign variable="odemeBasariliMi" expression="False"/>
+            <assign variable="tekrarOdemeMi" expression="&quot;E&quot;"/>
+            <while expression="odemeBasariliMi == False &amp;&amp; (tekrarOdemeMi == &quot;E&quot; || tekrarOdemeMi == &quot;e&quot;)">
+                <output expression="&quot;Odeme islemi baslatildi. Odeme onayi icin 1, basarisiz islem icin 0 giriniz:&quot;" newline="True"/>
+                <input variable="kartOnay"/>
+                <if expression="kartOnay == 1">
+                    <then>
+                        <assign variable="odemeBasariliMi" expression="True"/>
+                        <assign variable="odemeDurumu" expression="&quot;Basarili&quot;"/>
+                        <output expression="&quot;Odeme basarili olarak kaydedildi.&quot;" newline="True"/>
+                    </then>
+                    <else>
+                        <assign variable="odemeDurumu" expression="&quot;Basarisiz&quot;"/>
+                        <assign variable="siparisDurumu" expression="&quot;Odeme Basarisiz&quot;"/>
+                        <output expression="&quot;Odeme basarisiz! Siparis onaylanmadi ve stok dusurulmedi.&quot;" newline="True"/>
+                        <output expression="&quot;Tekrar odeme yapmak ister misiniz? (Evet icin E, Hayir icin H giriniz):&quot;" newline="True"/>
+                        <input variable="tekrarOdemeMi"/>
+                    </else>
+                </if>
+            </while>
+            <if expression="odemeBasariliMi == True">
+                <then>
+                    <assign variable="stokAdedi" expression="stokAdedi - sepetUrunSayisi"/>
+                    <assign variable="siparisDurumu" expression="&quot;Onaylandi&quot;"/>
+                    <output expression="&quot;Siparis olusturma islemi tamamlandi. Guncel stok: &quot; &amp; stokAdedi" newline="True"/>
+                    <output expression="&quot;Siparis Durumu: &quot; &amp; siparisDurumu &amp; &quot; | Siparisiniz basariyla olusturuldu! Siparis No: &quot; &amp; siparisNo" newline="True"/>
+                </then>
+                <else>
+                    <output expression="&quot;Odeme tamamlanamadigi icin siparis iptal edildi. Stok degisikligi yapilmadi.&quot;" newline="True"/>
+                </else>
+            </if>
+        </body>
+    </function>
+</flowgorithm>
